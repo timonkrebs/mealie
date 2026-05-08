@@ -92,6 +92,10 @@ jobs:
         run: |
           task py:mypy
 
+      - name: Import Linter (layering contracts)
+        run: |
+          uv run lint-imports
+
       - name: Pytest
         env:
           DB_ENGINE: ${{ matrix.Database }}

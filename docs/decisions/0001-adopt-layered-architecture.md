@@ -69,11 +69,11 @@ Adopt a **classical layered architecture** for `mealie/`. Layer order (top to bo
 
 ## Compliance
 
-`pyproject.toml` contains `[tool.importlinder.contracts]` blocks, one per forbidden direction. CI runs `uv run lint-imports`. A new violation causes RED; a grandfathered violation being removed (re-import) passes.
+`pyproject.toml` contains `[tool.importlinter.contracts]` blocks, one per forbidden direction. CI runs `uv run lint-imports`. A new violation causes RED; a grandfathered violation being removed (re-import) passes.
 
 ## Confirmation
 
-Reviewers reject any PR that adds an import in a forbidden direction without an accompanying ADR amendment. CI enforces via import-linter.
+Reviewers reject any PR that adds an import in a forbidden direction without an accompanying ADR amendment. CI enforces via import-linter in `.github/workflows/test-backend.yml` (job `tests`, step `Import Linter (layering contracts)`), invoked by `.github/workflows/pull-requests.yml` on every PR to `mealie-next`.
 
 ## Notes
 
