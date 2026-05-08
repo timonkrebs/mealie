@@ -1,0 +1,280 @@
+specification {
+  element person
+  element rectangle
+  element component
+  element browser
+  element storage
+  element queue
+  element folder
+
+  tag external
+  tag entrypoint
+  tag infra
+  tag data
+  tag api
+  tag logic
+  tag util
+  tag deprecated
+}
+
+model {
+  // ════════════════════════════════════════════
+  // System Context — External actors
+  // ════════════════════════════════════════════
+  user = person "User / Home Cook"
+  admin = person "Admin / Sysadmin"
+  apiClient = person "API Client"
+
+  recipeWebsites = rectangle "Recipe Websites" { #external }
+  openAiApi = rectangle "OpenAI API" { #external }
+  smtpServer = rectangle "SMTP Server" { #external }
+  ldapOidcProvider = rectangle "LDAP / OIDC" { #external }
+  apprise = rectangle "Apprise" { #external }
+
+  // ════════════════════════════════════════════
+  // Mealie — top-level system
+  // ════════════════════════════════════════════
+  mealie = rectangle "Mealie" {
+    description "Self-hosted Recipe Manager — FastAPI + Nuxt 4"
+
+    // ── Container level ──
+    frontend = browser "Frontend" {
+      description "Nuxt 4 SPA — Vue 3, Vuetify 4, TypeScript"
+    }
+
+    backend = component "Backend" {
+      description "REST API + business logic — FastAPI, SQLAlchemy, Pydantic"
+
+      // ── Component level (top-level Python packages) ──
+      app = component "app" {
+        #entrypoint
+        description "FastAPI app factory, lifespan, router mount"
+      }
+
+      core = folder "core" {
+        #infra
+        description "Config, settings, DI, security, logging"
+      }
+
+      db = folder "db" {
+        #data
+        description "ORM models, Alembic migrations, session factory"
+      }
+
+      repos = folder "repos" {
+        #data
+        description "Repository pattern — generic CRUD + scoped access"
+      }
+
+      routes = folder "routes" {
+        #api
+        description "API controllers — thin HTTP handlers"
+      }
+
+      schema = folder "schema" {
+        #api
+        description "Pydantic DTOs — request/response validation"
+      }
+
+      services = folder "services" {
+        #logic
+        description "Business logic — scraping, events, scheduler"
+      }
+
+      lang = folder "lang" {
+        #infra
+        description "i18n / translation provider"
+      }
+
+      middleware = folder "middleware" {
+        #infra
+        description "Request-scoped middleware (locale context)"
+      }
+
+      pkgs = folder "pkgs" {
+        #util
+        description "Utilities — cache, image, stats, safe HTTP"
+      }
+
+      // ── Component-level edges (from grimp.dot package-level aggregation) ──
+      app -> core
+      app -> db
+      app -> routes
+      app -> services
+      app -> middleware
+
+      core -> db
+      core -> repos
+      core -> schema
+      core -> services
+      core -> lang
+
+      db -> core
+      db -> repos
+      db -> schema
+      db -> services
+
+      repos -> core
+      repos -> db
+      repos -> schema
+      repos -> lang
+      repos -> services
+
+      routes -> core
+      routes -> db
+      routes -> repos
+      routes -> schema
+      routes -> services
+      routes -> lang
+      routes -> pkgs
+
+      schema -> core
+      schema -> db
+      schema -> lang
+      schema -> pkgs
+      schema -> services
+
+      services -> core
+      services -> db
+      services -> repos
+      services -> schema
+      services -> lang
+      services -> pkgs
+      services -> routes
+
+      lang -> pkgs
+      middleware -> lang
+    }
+
+    database = storage "Database" {
+      description "Recipe, user, and settings persistence — SQLite or PostgreSQL"
+    }
+
+    fileStorage = storage "File Storage" {
+      description "Stores recipe images and assets on the filesystem"
+    }
+
+    // ── Container-level edges ──
+    frontend -> backend
+    backend -> database
+    backend -> fileStorage
+  }
+
+  // ════════════════════════════════════════════
+  // System Context — relationships
+  // ════════════════════════════════════════════
+  user -> mealie.frontend
+  admin -> mealie.frontend
+  apiClient -> mealie.backend
+
+  mealie.backend -> recipeWebsites
+  mealie.backend -> openAiApi
+  mealie.backend -> smtpServer
+  mealie.backend -> ldapOidcProvider
+  mealie.backend -> apprise
+}
+
+views {
+  // ════════════════════════════════════════════
+  // System Context — top-level view
+  // ════════════════════════════════════════════
+  view index {
+    title "System Context — Mealie"
+    include *
+    include * where tag is #external
+    style user { color green }
+    style admin { color green }
+    style apiClient { color green }
+    style mealie { color primary }
+    style recipeWebsites { color muted }
+    style openAiApi { color muted }
+    style smtpServer { color muted }
+    style ldapOidcProvider { color muted }
+    style apprise { color muted }
+    autoLayout LeftRight
+  }
+
+  // ════════════════════════════════════════════
+  // Container — scoped to Mealie
+  // ════════════════════════════════════════════
+  view container of mealie {
+    title "Container — Mealie"
+    include *
+    include -> mealie ->
+    style mealie.frontend { color blue }
+    style mealie.backend { color primary }
+    style mealie.database { color green }
+    style mealie.fileStorage { color green }
+    autoLayout LeftRight
+  }
+
+  // ════════════════════════════════════════════
+  // Component — scoped to backend
+  // ════════════════════════════════════════════
+  view component of mealie.backend {
+    title "Component — Backend"
+    include *
+    autoLayout LeftRight
+  }
+
+  // ── Code-level views ──────────────────────
+  view code_app of mealie.backend.app {
+    title "Code — app"
+    include *
+    include -> mealie.backend.app ->
+  }
+
+  view code_core of mealie.backend.core {
+    title "Code — core"
+    include *
+    include -> mealie.backend.core ->
+  }
+
+  view code_db of mealie.backend.db {
+    title "Code — db"
+    include *
+    include -> mealie.backend.db ->
+  }
+
+  view code_repos of mealie.backend.repos {
+    title "Code — repos"
+    include *
+    include -> mealie.backend.repos ->
+  }
+
+  view code_routes of mealie.backend.routes {
+    title "Code — routes"
+    include *
+    include -> mealie.backend.routes ->
+  }
+
+  view code_schema of mealie.backend.schema {
+    title "Code — schema"
+    include *
+    include -> mealie.backend.schema ->
+  }
+
+  view code_services of mealie.backend.services {
+    title "Code — services"
+    include *
+    include -> mealie.backend.services ->
+  }
+
+  view code_lang of mealie.backend.lang {
+    title "Code — lang"
+    include *
+    include -> mealie.backend.lang ->
+  }
+
+  view code_middleware of mealie.backend.middleware {
+    title "Code — middleware"
+    include *
+    include -> mealie.backend.middleware ->
+  }
+
+  view code_pkgs of mealie.backend.pkgs {
+    title "Code — pkgs"
+    include *
+    include -> mealie.backend.pkgs ->
+  }
+}
