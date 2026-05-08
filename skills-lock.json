@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "skills": {
+    "arc42": {
+      "source": "thommann/skills",
+      "sourceType": "github",
+      "skillPath": "skills/documentation/arc42/SKILL.md",
+      "computedHash": "ddeccd08b7645f9a6569c06b95e7d32d6e4455c13f8e23a965159b190c64d1a8"
+    },
+    "document-decision": {
+      "source": "thommann/skills",
+      "sourceType": "github",
+      "skillPath": "skills/documentation/document-decision/SKILL.md",
+      "computedHash": "ae297da7f774c644b21e1e18b84888458a525989707349500f18ae385f473943"
+    },
+    "system-overview": {
+      "source": "thommann/skills",
+      "sourceType": "github",
+      "skillPath": "skills/documentation/system-overview/SKILL.md",
+      "computedHash": "bec2ca7621ae9635161f476098ac33ed308128089d535c387fb64bca4e27997d"
+    }
+  }
+}
