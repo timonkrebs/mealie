@@ -144,6 +144,7 @@ exclude = [
   "dist",
   "node_modules",
   "venv",
+  "__snapshots__",
 ]
 
 [tool.ruff.lint.isort]
