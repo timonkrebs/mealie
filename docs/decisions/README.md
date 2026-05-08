@@ -7,3 +7,4 @@ This directory contains Architecture Decision Records (ADRs) for the Mealie proj
 | ADR | Title | Status |
 |-----|-------|--------|
 | 0000 | [Record Architecture Decisions](0000-record-architecture-decisions.md) | Accepted |
+| 0001 | [Adopt Layered Architecture](0001-adopt-layered-architecture.md) | Accepted |
