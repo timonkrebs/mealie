@@ -7,7 +7,10 @@ RUN rm -f /etc/apt/sources.list.d/yarn.list /usr/share/keyrings/yarn-archive-key
 
 # Node.js Installation (beibehalten aus Original)
 ARG NODE_VERSION="22"
-RUN if [ "${NODE_VERSION}" != "none" ]; then su vscode -c "umask 0002 && . /usr/local/share/nvm/nvm.sh && nvm install ${NODE_VERSION} 2>&1"; fi
+RUN su vscode -c "umask 0002 && . /usr/local/share/nvm/nvm.sh && nvm install ${NODE_VERSION} && npm install -g yarn"
+
+# Globale Tools
+RUN npm install -g @go-task/cli json-schema-to-typescript
 
 # System-Pakete für die Übung hinzufügen
 RUN apt-get update && apt-get install --no-install-recommends -y \

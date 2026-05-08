@@ -40,14 +40,25 @@
     24678
   ],
   "portsAttributes": {
-    "9000": { "label": "Mealie Backend" },
-    "3000": { "label": "Mealie Frontend" },
-    "5173": { "label": "LikeC4 Architecture Preview" },
-    "4000": { "label": "LiteLLM Gateway" }
+    "9000": {
+      "label": "Mealie Backend"
+    },
+    "3000": {
+      "label": "Mealie Frontend"
+    },
+    "5173": {
+      "label": "LikeC4 Architecture Preview"
+    },
+    "4000": {
+      "label": "LiteLLM Gateway"
+    }
   },
   // Das Original nutzt onCreateCommand für das initiale Setup
-  "onCreateCommand": "sudo chown -R vscode:vscode /workspaces/mealie/frontend/node_modules /home/vscode/commandhistory && task setup --force",
-  
+  // Nur die absolut notwendigen Dateirechte beim Erstellen
+  "onCreateCommand": "sudo chown -R vscode:vscode /workspaces/mealie/frontend/node_modules /home/vscode/commandhistory",
+  // Das eigentliche Setup läuft hier.
+  // Wir laden die NVM-Umgebung explizit, damit yarn gefunden wird.
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y graphviz jq sqlite3 && . /usr/local/share/nvm/nvm.sh && task setup --force || echo 'Setup failed, please run task setup manually'",
   "remoteUser": "vscode",
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {
