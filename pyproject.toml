@@ -189,9 +189,7 @@ name = "services_imports_routes"
 type = "forbidden"
 source_modules = ["mealie.services"]
 forbidden_modules = ["mealie.routes"]
-ignore_imports = [
-    "mealie.services.scheduler.tasks.delete_old_checked_shopping_list_items -> mealie.routes.households.controller_shopping_lists",
-]
+ignore_imports = []
 
 [[tool.importlinter.contracts]]
 name = "repos_imports_routes"
@@ -206,13 +204,6 @@ type = "forbidden"
 source_modules = ["mealie.repos"]
 forbidden_modules = ["mealie.services"]
 ignore_imports = [
-    "mealie.repos.repository_factory -> mealie.schema.cookbook.cookbook",
-    "mealie.repos.repository_factory -> mealie.schema.meal_plan.plan_rules",
-    "mealie.repos.repository_generic -> mealie.services.query_filter.builder",
-    "mealie.repos.repository_recipes -> mealie.services.query_filter.builder",
-    "mealie.repos.repository_recipes -> mealie.schema.cookbook.cookbook",
-    "mealie.repos.repository_cookbooks -> mealie.schema.cookbook.cookbook",
-    "mealie.repos.repository_meal_plan_rules -> mealie.schema.meal_plan.plan_rules",
     "mealie.repos.seed.init_users -> mealie.core.security",
     "mealie.repos.seed.seeders -> mealie.services.group_services.labels_service",
 ]
@@ -259,7 +250,6 @@ ignore_imports = [
     "mealie.schema._mealie.mealie_model -> mealie.db.models._model_base",
     "mealie.schema.cookbook.cookbook -> mealie.db.models.household.cookbook",
     "mealie.schema.cookbook.cookbook -> mealie.db.models.recipe",
-    "mealie.schema.cookbook.cookbook -> mealie.services.query_filter.builder",
     "mealie.schema.household.group_events -> mealie.db.models.household",
     "mealie.schema.household.group_shopping_list -> mealie.db.models.household",
     "mealie.schema.household.group_shopping_list -> mealie.db.models.recipe",
@@ -272,7 +262,6 @@ ignore_imports = [
     "mealie.schema.meal_plan.new_meal -> mealie.db.models.recipe",
     "mealie.schema.meal_plan.new_meal -> mealie.db.models.users.users",
     "mealie.schema.meal_plan.plan_rules -> mealie.db.models.recipe",
-    "mealie.schema.meal_plan.plan_rules -> mealie.services.query_filter.builder",
     "mealie.schema.recipe.recipe -> mealie.db.models.recipe",
     "mealie.schema.recipe.recipe -> mealie.db.models.users.users",
     "mealie.schema.recipe.recipe_category -> mealie.db.models.recipe",

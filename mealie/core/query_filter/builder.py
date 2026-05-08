@@ -3,26 +3,25 @@ from __future__ import annotations
 import re
 from collections import deque
 from typing import Any, cast
-from uuid import UUID
 
 import sqlalchemy as sa
 from dateutil import parser as date_parser
 from dateutil.parser import ParserError
 from humps import decamelize
+from humps.main import camelize
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy.ext.associationproxy import AssociationProxyInstance
-from sqlalchemy.orm import InstrumentedAttribute, Mapper
+from sqlalchemy.orm import DeclarativeBase, InstrumentedAttribute, Mapper
 from sqlalchemy.sql import sqltypes
-
-from mealie.db.models._model_base import SqlAlchemyBase
-from mealie.db.models._model_utils.datetime import NaiveDateTime
-from mealie.db.models._model_utils.guid import GUID
-from mealie.schema._mealie.mealie_model import MealieModel
+from sqlalchemy.types import TypeDecorator
 
 from .keywords import PlaceholderKeyword, RelationalKeyword
 from .operators import LogicalOperator, RelationalOperator
 
 
-class QueryFilterJSONPart(MealieModel):
+class QueryFilterJSONPart(BaseModel):
+    model_config = ConfigDict(alias_generator=camelize, populate_by_name=True)
+
     left_parenthesis: str | None = None
     right_parenthesis: str | None = None
     logical_operator: LogicalOperator | None = None
@@ -32,7 +31,8 @@ class QueryFilterJSONPart(MealieModel):
     value: str | list[str] | None = None
 
 
-class QueryFilterJSON(MealieModel):
+class QueryFilterJSON(BaseModel):
+    model_config = ConfigDict(alias_generator=camelize, populate_by_name=True)
     parts: list[QueryFilterJSONPart] = []
 
 
@@ -93,7 +93,7 @@ class QueryFilterBuilderComponent:
         return f"[{self.attribute_name} {self.relationship.value} {self.value}]"
 
     def validate(self, model_attr_type: Any) -> Any:
-        """Validate value against an model attribute's type and return a validated value, or raise a ValueError"""
+        """Validate value against a model attribute's type and return a validated value, or raise a ValueError"""
 
         sanitized_values: list[Any]
         if not isinstance(self.value, list):
@@ -115,14 +115,11 @@ class QueryFilterBuilderComponent:
                         f'invalid query string: "{self.relationship.value}" can only be used with string columns'
                     )
 
-            if isinstance(model_attr_type, (GUID)):
-                try:
-                    # we don't set value since a UUID is functionally identical to a string here
-                    UUID(v)
-                except ValueError as e:
-                    raise ValueError(f"invalid query string: invalid UUID '{v}'") from e
-
-            if isinstance(model_attr_type, sqltypes.Date | sqltypes.DateTime | NaiveDateTime):
+            if isinstance(model_attr_type, sqltypes.Date | sqltypes.DateTime) or (
+                isinstance(model_attr_type, TypeDecorator)
+                and isinstance(model_attr_type.impl, type)
+                and issubclass(model_attr_type.impl, sqltypes.Date | sqltypes.DateTime)
+            ):
                 try:
                     dt = date_parser.parse(v)
                     sanitized_values[i] = dt.date() if isinstance(model_attr_type, sqltypes.Date) else dt
@@ -200,9 +197,9 @@ class QueryFilterBuilder:
                 return consolidated_group_builder.self_group()
 
     @classmethod
-    def get_model_and_model_attr_from_attr_string[Model: SqlAlchemyBase](
+    def get_model_and_model_attr_from_attr_string[Model: DeclarativeBase](
         cls, attr_string: str, model: type[Model], *, query: sa.Select | None = None
-    ) -> tuple[SqlAlchemyBase, InstrumentedAttribute, sa.Select | None]:
+    ) -> tuple[DeclarativeBase, InstrumentedAttribute, sa.Select | None]:
         """
         Take an attribute string and traverse a database model and its relationships to get the desired
         model and model attribute. Optionally provide a query to apply the necessary table joins.
@@ -222,7 +219,7 @@ class QueryFilterBuilder:
         if not attribute_chain:
             raise ValueError("invalid query string: attribute name cannot be empty")
 
-        current_model: SqlAlchemyBase = model  # type: ignore
+        current_model: DeclarativeBase = model  # type: ignore
         for i, attribute_link in enumerate(attribute_chain):
             try:
                 model_attr = getattr(current_model, attribute_link)
@@ -269,7 +266,7 @@ class QueryFilterBuilder:
         return model_attr
 
     @classmethod
-    def _get_filter_element[Model: SqlAlchemyBase](
+    def _get_filter_element[Model: DeclarativeBase](
         cls,
         query: sa.Select,
         component: QueryFilterBuilderComponent,
@@ -324,7 +321,7 @@ class QueryFilterBuilder:
 
         return element
 
-    def filter_query[Model: SqlAlchemyBase](
+    def filter_query[Model: DeclarativeBase](
         self, query: sa.Select, model: type[Model], column_aliases: dict[str, sa.ColumnElement] | None = None
     ) -> sa.Select:
         """

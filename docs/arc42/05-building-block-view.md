@@ -77,7 +77,7 @@ graph TB
 ### `mealie.repos` — Repository Data Access
 - **Responsibility**: Generic CRUD with pagination, ordering, and search; group/household scoping; repository factory.
 - **Key types**: `RepositoryGeneric[Schema, Model]` (`repository_generic.py:33`), `GroupRepositoryGeneric` (`repository_generic.py:483`), `HouseholdRepositoryGeneric` (`repository_generic.py:499`), `AllRepositories` (`repository_factory.py:102`).
-- **Collaborators**: `db.models` (ORM models), `schema` (Pydantic DTOs for serialization), `core.root_logger`, `services.query_filter` (filter builder).
+- **Collaborators**: `db.models` (ORM models), `schema` (Pydantic DTOs for serialization), `core.root_logger`, `core.query_filter` (filter builder).
 - **Source**: `mealie/repos/repository_generic.py`, `mealie/repos/repository_factory.py`
 
 ### `mealie.routes` — API Controllers

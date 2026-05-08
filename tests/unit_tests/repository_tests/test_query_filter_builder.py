@@ -1,4 +1,4 @@
-from mealie.services.query_filter.builder import (
+from mealie.core.query_filter.builder import (
     LogicalOperator,
     QueryFilterBuilder,
     QueryFilterJSON,

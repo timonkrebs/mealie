@@ -13,6 +13,7 @@ from freezegun import freeze_time
 from humps import camelize
 from pydantic import UUID4
 
+from mealie.core.query_filter.builder import PlaceholderKeyword
 from mealie.repos.repository_factory import AllRepositories
 from mealie.repos.repository_units import RepositoryUnit
 from mealie.schema.household.group_shopping_list import (
@@ -37,7 +38,6 @@ from mealie.schema.response.pagination import (
     PaginationQuery,
 )
 from mealie.schema.user.user import UserRatingUpdate
-from mealie.services.query_filter.builder import PlaceholderKeyword
 from mealie.services.seeder.seeder_service import SeederService
 from tests.utils import api_routes
 from tests.utils.factories import random_int, random_string

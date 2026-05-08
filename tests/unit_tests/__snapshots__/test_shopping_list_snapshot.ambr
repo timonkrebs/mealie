@@ -1,0 +1,66 @@
+# serializer version: 1
+# name: test_shopping_list_items[create-item]
+  dict({
+    'createdItems': list([
+      dict({
+        'checked': False,
+        'display': '1 test item',
+        'extras': dict({
+        }),
+        'food': None,
+        'foodId': None,
+        'label': None,
+        'labelId': None,
+        'note': 'test item',
+        'position': 0,
+        'quantity': 1.0,
+        'recipeReferences': list([
+        ]),
+        'referencedRecipe': None,
+        'unit': None,
+        'unitId': None,
+      }),
+    ]),
+    'deletedItems': list([
+    ]),
+    'updatedItems': list([
+    ]),
+  })
+# ---
+# name: test_shopping_list_items[item-not-found]
+  dict({
+    'detail': dict({
+      'error': True,
+      'exception': None,
+      'message': 'Not found.',
+    }),
+  })
+# ---
+# name: test_shopping_list_items[update-item]
+  dict({
+    'createdItems': list([
+    ]),
+    'deletedItems': list([
+    ]),
+    'updatedItems': list([
+      dict({
+        'checked': True,
+        'display': '1',
+        'extras': dict({
+        }),
+        'food': None,
+        'foodId': None,
+        'label': None,
+        'labelId': None,
+        'note': '',
+        'position': 0,
+        'quantity': 1.0,
+        'recipeReferences': list([
+        ]),
+        'referencedRecipe': None,
+        'unit': None,
+        'unitId': None,
+      }),
+    ]),
+  })
+# ---

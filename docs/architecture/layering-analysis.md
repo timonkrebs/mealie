@@ -29,7 +29,10 @@ From [ADR-0001](../decisions/0001-adopt-layered-architecture.md):
 
 ## 2. Violations Table
 
-73 grandfathered violations across 6 contracts. Classification:
+63 grandfathered violations across 6 contracts.
+> **Fixed (1)**: violation (`services_imports_routes`) — `publish_list_item_events` extracted from `routes.households.controller_shopping_lists` into `services.event_bus_service.shopping_list_publisher`.
+> **Fixed (2)**: `services.query_filter.builder` moved to `core.query_filter.builder` — eliminated 7 repos→services entries (direct + transitive) and 2 schema→services entries. Net: −9 violations.
+Classification:
 - **upward**: source is in a lower layer and imports a higher layer
 - **cross-cutting leak**: source is a cross-cutting package importing an application layer
 - **cross-cutting → upward (transitive)**: source creates a chain ending in a forbidden layer
@@ -38,29 +41,26 @@ From [ADR-0001](../decisions/0001-adopt-layered-architecture.md):
 
 | # | Contract | Source | Target | Type |
 |---|----------|--------|--------|------|
-| 1 | `services_imports_routes` | `services.scheduler.tasks.delete_old_checked_shopping_list_items` | `routes.households.controller_shopping_lists` | upward (services → routes) |
-| 2 | `repos_imports_services` | `repos.repository_generic` | `services.query_filter.builder` | upward (repos → services) |
-| 3 | `repos_imports_services` | `repos.repository_recipes` | `services.query_filter.builder` | upward (repos → services) |
-| 4 | `repos_imports_services` | `repos.seed.seeders` | `services.group_services.labels_service` | upward (repos → services) |
-| 5 | `db_imports_services` | `db.init_db` | `services.group_services.group_service` | upward (db → services) |
-| 6 | `db_imports_services` | `db.init_db` | `services.household_services.household_service` | upward (db → services) |
-| 7 | `db_imports_repos` | `db.init_db` | `repos.all_repositories` | upward (db → repos) |
-| 8 | `db_imports_repos` | `db.init_db` | `repos.repository_factory` | upward (db → repos) |
-| 9 | `db_imports_repos` | `db.init_db` | `repos.seed.init_users` | upward (db → repos) |
-| 10 | `core_purity` | `core.dependencies.dependencies` | `repos.all_repositories` | cross-cutting → repos |
-| 11 | `core_purity` | `core.security.providers.auth_provider` | `repos.all_repositories` | cross-cutting → repos |
-| 12 | `core_purity` | `core.security.providers.credentials_provider` | `repos.all_repositories` | cross-cutting → repos |
-| 13 | `core_purity` | `core.security.providers.ldap_provider` | `repos.all_repositories` | cross-cutting → repos |
-| 14 | `core_purity` | `core.security.providers.openid_provider` | `repos.all_repositories` | cross-cutting → repos |
-| 15 | `core_purity` | `core.security.providers.credentials_provider` | `services.user_services.user_service` | cross-cutting → services |
-| 16 | `core_purity` | `core.dependencies.dependencies` | `db.db_setup` | cross-cutting → db |
-| 17 | `core_purity` | `core.security.providers.credentials_provider` | `db.models.users.users` | cross-cutting → db |
-| 18 | `core_purity` | `core.security.providers.ldap_provider` | `db.models.users.users` | cross-cutting → db |
-| 19 | `core_purity` | `core.security.providers.openid_provider` | `db.models.users.users` | cross-cutting → db |
+| 1 | `repos_imports_services` | `repos.seed.seeders` | `services.group_services.labels_service` | upward (repos → services) |
+| 2 | `db_imports_services` | `db.init_db` | `services.group_services.group_service` | upward (db → services) |
+| 3 | `db_imports_services` | `db.init_db` | `services.household_services.household_service` | upward (db → services) |
+| 4 | `db_imports_repos` | `db.init_db` | `repos.all_repositories` | upward (db → repos) |
+| 5 | `db_imports_repos` | `db.init_db` | `repos.repository_factory` | upward (db → repos) |
+| 6 | `db_imports_repos` | `db.init_db` | `repos.seed.init_users` | upward (db → repos) |
+| 7 | `core_purity` | `core.dependencies.dependencies` | `repos.all_repositories` | cross-cutting → repos |
+| 8 | `core_purity` | `core.security.providers.auth_provider` | `repos.all_repositories` | cross-cutting → repos |
+| 9 | `core_purity` | `core.security.providers.credentials_provider` | `repos.all_repositories` | cross-cutting → repos |
+| 10 | `core_purity` | `core.security.providers.ldap_provider` | `repos.all_repositories` | cross-cutting → repos |
+| 11 | `core_purity` | `core.security.providers.openid_provider` | `repos.all_repositories` | cross-cutting → repos |
+| 12 | `core_purity` | `core.security.providers.credentials_provider` | `services.user_services.user_service` | cross-cutting → services |
+| 13 | `core_purity` | `core.dependencies.dependencies` | `db.db_setup` | cross-cutting → db |
+| 14 | `core_purity` | `core.security.providers.credentials_provider` | `db.models.users.users` | cross-cutting → db |
+| 15 | `core_purity` | `core.security.providers.ldap_provider` | `db.models.users.users` | cross-cutting → db |
+| 16 | `core_purity` | `core.security.providers.openid_provider` | `db.models.users.users` | cross-cutting → db |
 
 ### 2b. Cross-cutting leaks (schema → db / schema → services)
 
-36 violations of `schema_purity` — the largest family. All are `mealie.schema.*` modules importing `mealie.db.models.*` or `mealie.services.*`. Representative entries:
+34 violations of `schema_purity` — the largest family. All are `mealie.schema.*` modules importing `mealie.db.models.*`. Representative entries:
 
 | # | Schema module | Imports | Violation |
 |---|---------------|---------|-----------|
@@ -83,24 +83,14 @@ From [ADR-0001](../decisions/0001-adopt-layered-architecture.md):
 | 17 | `schema.response.query_search` | `db.models._model_base` | schema → db |
 | 18 | `schema._mealie.mealie_model` | `db.models._model_base` | schema → db |
 | 19 | `schema.cookbook.cookbook` | `db.models.household.cookbook`, `db.models.recipe` | schema → db |
-| 20 | `schema.cookbook.cookbook` | `services.query_filter.builder` | schema → services |
-| 21 | `schema.meal_plan.plan_rules` | `services.query_filter.builder` | schema → services |
 
 ### 2c. Transitive chain violations (repos → schema → services, db → repos → services)
 
-21 violations that manifest through transitive chains:
+1 violation that manifests through transitive chains:
 
 | # | Contract | Source chain | Target |
 |---|----------|-------------|--------|
-| 1 | `repos_imports_services` | `repos.repository_factory → schema.cookbook.cookbook` | → `services.query_filter.builder` |
-| 2 | `repos_imports_services` | `repos.repository_factory → schema.meal_plan.plan_rules` | → `services.query_filter.builder` |
-| 3 | `repos_imports_services` | `repos.repository_recipes → schema.cookbook.cookbook` | → `services.query_filter.builder` |
-| 4 | `repos_imports_services` | `repos.repository_cookbooks → schema.cookbook.cookbook` | → `services.query_filter.builder` |
-| 5 | `repos_imports_services` | `repos.repository_meal_plan_rules → schema.meal_plan.plan_rules` | → `services.query_filter.builder` |
-| 6 | `repos_imports_services` | `repos.seed.init_users → core.security` | → `services.user_services.user_service` |
-| 7 | `db_imports_services` | `db.init_db → repos.all_repositories` | → `services.query_filter.builder` |
-| 8 | `db_imports_services` | `db.init_db → repos.repository_factory` | → `services.query_filter.builder` |
-| 9 | `db_imports_services` | `db.init_db → repos.seed.init_users` | → `services.query_filter.builder` |
+| 1 | `repos_imports_services` | `repos.seed.init_users → core.security` | → `services.user_services.user_service` |
 
 ---
 
@@ -126,58 +116,38 @@ All top-5 are `schema → db` cross-cutting leaks. The dominant term is consiste
 
 | Rank | Damage | Contract | Source | Target | Dominant term |
 |------|--------|----------|--------|--------|---------------|
-| 1 | **136** | `repos_imports_services` | `repos.repository_factory` | `schema.meal_plan.plan_rules` | revImp(src)=20 |
-| 2 | **116** | `repos_imports_services` | `repos.repository_factory` | `schema.cookbook.cookbook` | revImp(src)=20 |
-| 3 | **114** | `core_purity` | `core.dependencies.dependencies` | `schema.user.user` | revImp(src)=7 |
-| 4 | **102** | `core_purity` | `core.security.providers.credentials_provider` | `schema.user.auth` | revImp(src)=4 |
-| 5 | **92** | `core_purity` | `core.security.providers.ldap_provider` | `schema.ser.user` | revImp(src)=2 |
+| 1 | **114** | `core_purity` | `core.dependencies.dependencies` | `schema.user.user` | revImp(src)=7 |
+| 2 | **102** | `core_purity` | `core.security.providers.credentials_provider` | `schema.user.auth` | revImp(src)=4 |
+| 3 | **92** | `core_purity` | `core.security.providers.ldap_provider` | `schema.ser.user` | revImp(src)=2 |
+| 4 | — | *reload needed* | — | — | — |
+| 5 | — | *reload needed* | — | — | — |
 
-`repos.repository_factory` is the highest‑scored non‑schema violation because 20 other modules depend on it, making any change to its import surface ripple widely. The `core_purity` violations score high because `schema.user` is heavily imported (28 reverse imports).
+The query_filter refactor eliminated the top-2 repos→services transitive entries (schema.cookbook.cookbook and schema.meal_plan.plan_rules no longer import services). The remaining upward violations are smaller in scope. Damage ranking should be regenerated after the next batch of fixes.
 
 ---
 
-## 4. Top Violation — Detailed Breakdown
+## 4. ✅ Fixed Violations
 
-The team should tackle **`services_imports_routes`** first — not the highest raw damage, but the most architecturally instructive:
+### Fix 1: services→routes (scheduler → controller)
+> `mealie.services.scheduler.tasks.delete_old_checked_shopping_list_items` ~~imports~~ `mealie.routes.households.controller_shopping_lists`
 
-> `mealie.services.scheduler.tasks.delete_old_checked_shopping_list_items` imports `mealie.routes.households.controller_shopping_lists`
+Extracted `publish_list_item_events` from `routes/households/controller_shopping_lists.py` into `services/event_bus_service/shopping_list_publisher.py`. Removed 1 `ignore_imports` entry from `services_imports_routes`.
 
-### file:line of the import
+### Fix 2: Move `query_filter.builder` from services to core
+> 7 `repos_imports_services` entries + 2 `schema_purity` entries eliminated
 
-- **Source**: `mealie/services/scheduler/tasks/delete_old_checked_shopping_list_items.py:7`
-- **Target**: `mealie/routes/households/controller_shopping_lists.py`
+`services/query_filter/builder.py` was a pure utility (building SQLAlchemy filter expressions) incorrectly placed in the services layer. Moved to `core/query_filter/builder.py`, a cross-cutting home where both repos and schema can legally import it.
 
-### Import line
+**Changes:**
+- Replaced `SqlAlchemyBase` TypeVar bound with `sqlalchemy.orm.DeclarativeBase`
+- Replaced `NaiveDateTime`/`GUID` type checks with `TypeDecorator.impl` introspection (eliminated all `db` layer imports)
+- Switched `QueryFilterJSONPart`/`QueryFilterJSON` from `MealieModel` to `pydantic.BaseModel` with matching config
+- Removed old `mealie/services/query_filter/` directory
+- Updated all 4 consumers and 2 test files
 
-```python
-from mealie.routes.households.controller_shopping_lists import publish_list_item_events
-```
+**Net ignore_imports change:** −7 (repos_imports_services) −2 (schema_purity) = −9 entries
 
-A background scheduler task reaches up through the layer stack to call a function defined on a route controller. The function `publish_list_item_events` is pure business logic (event publishing), not HTTP handling — it was placed in the route module for convenience.
-
-### Smallest cure
-
-Extract `publish_list_item_events` into a new service module:
-
-```python
-# mealie/services/scheduler/tasks/event_service.py  (new)
-def publish_list_item_events(item_id: int, event_type: str) -> None: ...
-```
-
-Then:
-1. Move the function body from `routes/households/controller_shopping_lists.py` to the new service.
-2. Replace the route handler's call with a delegation to the service.
-3. Update the scheduler's import to `from mealie.services.event_service import publish_list_item_events`.
-
-### Blast radius
-
-- 1 route file: `controller_shopping_lists.py` — remove the function, add delegation
-- 1 scheduler task file: change import line
-- No test changes required (logic is identical, only location changes)
-- No database changes
-- No new dependencies
-
-Estimated effort: **30 minutes**. Unblocks the scheduler layer purity immediately and teaches the pattern for the other 72 violations.
+**The same extraction pattern applies to the remaining 63 violations.**
 
 ---
 
