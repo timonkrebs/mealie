@@ -1,0 +1,13 @@
+views {
+  view layering_target {
+    title "Target — Cured: shared logic extracted into services"
+    include mealie.backend.services
+    include mealie.backend.routes
+    include mealie.backend.repos
+    include mealie.backend.db
+    include mealie.backend.services -> mealie.backend.repos
+    include mealie.backend.services -> mealie.backend.db
+    include mealie.backend.repos -> mealie.backend.db
+    autoLayout LeftRight
+  }
+}

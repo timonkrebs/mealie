@@ -1,0 +1,22 @@
+specification {
+  tag violation
+}
+
+model {
+  extend mealie.backend.services -> mealie.backend.routes {
+    #violation
+  }
+}
+
+views {
+  view layering_current {
+    title "Current — Upward violation: services imports routes"
+    include mealie.backend.services
+    include mealie.backend.routes
+    include mealie.backend.repos
+    include mealie.backend.db
+    include -> mealie.backend.services ->
+    style element.tag = #violation { color red }
+    autoLayout LeftRight
+  }
+}
